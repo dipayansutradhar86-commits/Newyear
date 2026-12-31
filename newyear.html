@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year, My Love</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: Georgia, serif;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas#fireworks {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .scene {
+    position: absolute;
+    text-align: center;
+    z-index: 10;
+    opacity: 0;
+    transform: translateY(25px);
+    transition: all 0.7s ease;
+    max-width: 92%;
+    pointer-events: none;
+  }
+  .scene.active { opacity: 1; transform: translateY(0); }
+  h1 {
+    font-size: clamp(2.2rem, 6.5vw, 3.6rem);
+    font-weight: 400;
+    letter-spacing: 3px;
+  }
+  .big-name {
+    font-size: clamp(3.2rem, 10vw, 5.5rem);
+    font-weight: 700;
+    color: #ffd700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    text-shadow: 0 0 25px rgba(255, 215, 0, 0.6);
+    margin: 10px 0;
+  }
+  .subtitle {
+    font-size: clamp(1.05rem, 3.4vw, 1.25rem);
+    margin-top: 18px;
+    line-height: 1.7;
+    color: #ddd;
+  }
+  .note {
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,215,0,0.4);
+    padding: 32px 28px;
+    border-radius: 14px;
+    max-width: 540px;
+    line-height: 1.85;
+    font-size: 1.05rem;
+  }
+  .polaroid {
+    position: absolute;
+    background: #fff;
+    padding: 8px 8px 36px;
+    width: 145px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    animation: popIn 0.6s ease forwards;
+    z-index: 8;
+  }
+  .polaroid img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    display: block;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.4) rotate(10deg); opacity: 0; }
+    to { transform: scale(1) rotate(-2deg); opacity: 1; }
+  }
+  .from { margin-top: 16px; color: #ffd700; }
+  #restart {
+    position: fixed;
+    bottom: 18px; right: 18px;
+    padding: 12px 22px;
+    background: #ffd700;
+    color: #000;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    z-index: 100;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="fireworks"></canvas>
+
+<div id="scene1" class="scene">
+  <div style="letter-spacing:5px; font-size:0.8rem; opacity:0.7; margin-bottom:8px;">FROM DIPAYAN</div>
+  <h1>HAPPY NEW YEAR</h1>
+  <div class="big-name">AYESHA</div>
+  <div class="subtitle">My love ❤️<br>The year has just begun, but my world already starts with you.</div>
+</div>
+
+<div id="scene2" class="scene">
+  <div class="note">
+    <div style="color:#ffd700; margin-bottom:10px;">A note for you, my love 💌</div>
+    Thank you for making every ordinary day feel special.<br>
+    You turn simple moments into memories I never want to forget.<br><br>
+    In 2027, my only real wish is more of us —<br>
+    more quiet mornings, more late talks,<br>
+    and me right beside you.
+    <div class="from">— Dipayan</div>
+  </div>
+</div>
+
+<div id="scene3" class="scene">
+  <h2 style="font-size:clamp(1.7rem,5vw,2.4rem);">What I promise you<br><span style="color:#ffd700;">this year</span></h2>
+  <div class="note" style="margin-top:20px; display:inline-block;">
+    To choose you every single day.<br>
+    Not just in words, but in the way I show up for you. ❤️
+  </div>
+</div>
+
+<div id="scene4" class="scene">
+  <div style="font-size:clamp(1.5rem,4.5vw,2rem); line-height:1.6;">
+    My first toast of 2027<br>is to you, <span style="color:#ffd700;">my love</span>.<br><br>
+    <span style="font-size:0.85em; opacity:0.9;">And to every dream we’re building together.</span>
+  </div>
+  <div style="font-size:3.8rem; margin-top:12px;">🥂</div>
+</div>
+
+<div id="scene5" class="scene">
+  <div style="letter-spacing:3px; font-size:0.85rem; opacity:0.8;">WHAT I WANT MORE OF</div>
+  <h2 style="font-size:clamp(1.9rem,5.5vw,2.6rem); color:#ffd700; margin:8px 0 20px;">Moments like these ✨</h2>
+</div>
+
+<div id="scene6" class="scene">
+  <div style="font-size:clamp(1.45rem,4vw,2.1rem); line-height:1.65;">
+    Every wish. Every promise. Every dream.<br>
+    They all lead back to you.<br><br>
+    <span style="color:#ffd700; font-size:1.35em;">YOU ARE MY 2027.</span><br>
+    <span style="color:#ffd700;">You are my love. ❤️</span><br><br>
+    Walking into this year with you<br>is the only thing that matters.
+    <div class="from">— Dipayan</div>
+  </div>
+</div>
+
+<button id="restart" onclick="location.reload()">Watch Again</button>
+
+<script>
+// Fireworks
+const canvas = document.getElementById('fireworks');
+const ctx = canvas.getContext('2d');
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Firework {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = canvas.height;
+    this.targetY = Math.random() * canvas.height * 0.35;
+    this.speed = 5 + Math.random() * 2;
+    this.particles = [];
+    this.exploded = false;
+    this.color = `hsl(${Math.random()*50 + 30}, 100%, 65%)`;
+  }
+  update() {
+    if (!this.exploded) {
+      this.y -= this.speed;
+      if (this.y <= this.targetY) this.explode();
+    } else {
+      this.particles.forEach(p => p.update());
+      this.particles = this.particles.filter(p => p.alpha > 0.02);
+    }
+  }
+  explode() {
+    this.exploded = true;
+    for (let i = 0; i < 50; i++) this.particles.push(new Particle(this.x, this.y, this.color));
+  }
+  draw() {
+    if (!this.exploded) {
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 2.5, 0, Math.PI*2);
+      ctx.fill();
+    }
+    this.particles.forEach(p => p.draw());
+  }
+}
+class Particle {
+  constructor(x, y, color) {
+    this.x = x; this.y = y;
+    this.vx = (Math.random() - 0.5) * 7;
+    this.vy = (Math.random() - 0.5) * 7;
+    this.alpha = 1;
+    this.color = color;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.alpha -= 0.018;
+  }
+  draw() {
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, 1.8, 0, Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+let fireworks = [];
+function loop() {
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (Math.random() < 0.05) fireworks.push(new Firework());
+  fireworks.forEach(f => { f.update(); f.draw(); });
+  fireworks = fireworks.filter(f => !f.exploded || f.particles.length > 0);
+  requestAnimationFrame(loop);
+}
+loop();
+
+// Preload & show photos
+const photoUrls = [
+  'https://cdnfile.pages.dev/b1665aa8d4.jpg',
+  'https://cdnfile.pages.dev/4548d1c7a3.jpg',
+  'https://cdnfile.pages.dev/3ac265caa4.jpg'
+];
+photoUrls.forEach(url => { const img = new Image(); img.src = url; });
+
+function showPolaroids() {
+  const scene = document.getElementById('scene5');
+  scene.innerHTML = `
+    <div style="letter-spacing:3px; font-size:0.85rem; opacity:0.8;">WHAT I WANT MORE OF</div>
+    <h2 style="font-size:clamp(1.9rem,5.5vw,2.6rem); color:#ffd700; margin:8px 0 20px;">Moments like these ✨</h2>
+  `;
+  const positions = [
+    { left: '10%', top: '38%' },
+    { left: '38%', top: '32%' },
+    { left: '66%', top: '40%' }
+  ];
+  photoUrls.forEach((src, i) => {
+    const div = document.createElement('div');
+    div.className = 'polaroid';
+    div.style.left = positions[i].left;
+    div.style.top = positions[i].top;
+    div.style.animationDelay = (i * 0.25) + 's';
+    div.innerHTML = `<img src="${src}" alt="memory">`;
+    scene.appendChild(div);
+  });
+}
+
+// Auto scenes
+const scenes = ['scene1','scene2','scene3','scene4','scene5','scene6'];
+let current = 0;
+function showScene(i) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+  document.getElementById(scenes[i]).classList.add('active');
+  if (i === 4) showPolaroids();
+  if (i === 5) document.getElementById('restart').style.display = 'block';
+}
+showScene(0);
+const delays = [4800, 7200, 5200, 4800, 7000, 0];
+function next() {
+  if (current < scenes.length - 1) {
+    current++;
+    showScene(current);
+    if (delays[current]) setTimeout(next, delays[current]);
+  }
+}
+setTimeout(next, delays[0]);
+</script>
+</body>
+</html>
